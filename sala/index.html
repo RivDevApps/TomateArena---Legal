@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- Solo se ejecutan el script y el estilo de esta página: cada sha256 es el de su
+     contenido. Si cambias uno, el navegador lo bloqueará hasta que pongas el nuevo, que
+     sale en su consola. La prueba «página de la sala» de server/pruebas lo comprueba. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-S7AdhytRHttQxowU5FDkLcykHjEJFitk66ihSJViSNE='; script-src 'sha256-EDzy0TTQ6DlLkoYcLdbRd6E8SBXBX1hAs5F8j9DxWDQ='; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Tomate Arena: únete a la sala">
+<meta property="og:description" content="Abre este enlace en el móvil para entrar en la partida.">
+<title>Tomate Arena: únete a la sala</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: #14451a; color: #fff; text-align: center;
+    font: 17px/1.5 system-ui, Roboto, sans-serif;
+  }
+  main { width: 100%; max-width: 400px; }
+  h1 { font-size: 26px; margin: 0 0 24px; }
+  p { margin: 0 0 16px; }
+  .codigo { font-size: 38px; font-weight: 700; letter-spacing: 6px; margin: 0 0 24px; user-select: all; }
+  .boton {
+    display: block; padding: 16px; border-radius: 16px; background: #ffd23f; color: #1b1b1b;
+    font-weight: 700; text-decoration: none; margin-bottom: 24px;
+  }
+  .nota { color: #cfe3d0; font-size: 15px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tomate Arena</h1>
+  <section id="valida" hidden>
+    <p data-en="You have been invited to this room:">Te han invitado a esta sala:</p>
+    <p class="codigo" id="codigo"></p>
+    <a class="boton" id="abrir" data-en="Open in Tomate Arena">Abrir en Tomate Arena</a>
+    <p data-en="The link only works while the room is open.">El enlace solo sirve mientras la sala esté abierta.</p>
+    <p class="nota" data-en="Nothing happens? Open the app, tap Multiplayer, then Join, and type the code. You need the Android version with multiplayer.">¿No pasa nada? Abre la app, toca Multijugador y luego Unirse, y escribe el código. Necesitas la versión para Android con multijugador.</p>
+  </section>
+  <p id="invalida" data-en="This link has no valid room code. Ask for it again.">Este enlace no lleva un código de sala válido. Pide que te lo envíen otra vez.</p>
+</main>
+<script>
+  // El código va detrás de # para que no salga del navegador: ni siquiera GitHub,
+  // que aloja la página, llega a recibirlo.
+  var ingles = !/^es/i.test(navigator.language || 'es');
+  if (ingles) {
+    document.documentElement.lang = 'en';
+    document.title = 'Tomate Arena: join the room';
+    document.querySelectorAll('[data-en]').forEach(function (e) { e.textContent = e.dataset.en; });
+  }
+  function mostrar() {
+    // CODIGO, o CODIGO-MARCA: la marca la usa la app para no entrar en otra sala
+    // que tenga después el mismo código.
+    var invitacion = location.hash.slice(1).toUpperCase();
+    var valido = /^[A-HJ-NP-Z2-9]{6,10}(-[0-9A-F]{8})?$/.test(invitacion);
+    document.getElementById('valida').hidden = !valido;
+    document.getElementById('invalida').hidden = valido;
+    if (!valido) return;
+    document.getElementById('codigo').textContent = invitacion.split('-')[0];
+    document.getElementById('abrir').href =
+      'intent://sala/' + invitacion + '#Intent;scheme=tomatearena;package=com.rivdevapps.tomatearena;end';
+  }
+  addEventListener('hashchange', mostrar);
+  mostrar();
+</script>
+</body>
+</html>
